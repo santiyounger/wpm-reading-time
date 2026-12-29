@@ -41,6 +41,8 @@ export default tseslint.config(
 			"@typescript-eslint/ban-ts-comment": "off",
 			"@typescript-eslint/no-empty-function": "off",
 			"no-prototype-builtins": "off",
+			// "WPM" (words per minute) is an acronym, so it stays in capitals in UI text
+			"obsidianmd/ui/sentence-case": ["error", { acronyms: ["WPM"] }],
 		},
 	},
 );

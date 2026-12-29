@@ -44,7 +44,7 @@ async function getOrCreateReadingTimeView(plugin: WPMTimePlugin): Promise<Readin
 export function registerReadingTimeCommand(plugin: WPMTimePlugin): void {
 	plugin.addCommand({
 		id: 'calculate-reading-time',
-		name: 'Calculate reading time',
+		name: 'WPM calculator (calculate reading time)',
 		editorCallback: async (editor: Editor, view: MarkdownView) => {
 		let selectedText = editor.getSelection();
 		let isWholeNote = false;

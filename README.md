@@ -50,7 +50,7 @@ Matches Obsidian's design language. Feels like a built-in feature.
 Highlight any text in your Obsidian note that you want to analyze.
 
 ### 2. Run the command
-Open **Command Palette** (Ctrl/Cmd + P) and run **"Calculate reading time"**.
+Open **Command Palette** (Ctrl/Cmd + P) and run **"WPM calculator (calculate reading time)"**.
 
 ### 3. Choose your preset
 Select from your custom presets using the dropdown menu. Switch anytime to see different estimates.
