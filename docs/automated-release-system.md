@@ -4,6 +4,8 @@
 
 This guide explains how to implement an automated GitHub Actions workflow that releases your Obsidian plugin whenever you update the version number in `manifest.json`. This system eliminates the need to manually create tags and releases.
 
+> **Note (2026-12-29):** this repository's workflow now uses `draft: false`, so a release is published as soon as it is built. The "draft" steps described below are the earlier setup. Obsidian only sees published releases, so a draft counts as missing.
+
 ## How It Works
 
 ### Basic Flow

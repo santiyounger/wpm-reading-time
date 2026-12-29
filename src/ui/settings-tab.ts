@@ -1,4 +1,4 @@
-import { App, Notice, PluginSettingTab, setIcon } from 'obsidian';
+import { App, Notice, PluginSettingTab, Setting, SettingDefinitionItem, setIcon } from 'obsidian';
 import { WPMTimePlugin } from '../types';
 import { WPMTimePreset } from '../settings';
 
@@ -6,16 +6,54 @@ export class WPMTimeSettingTab extends PluginSettingTab {
 	plugin: WPMTimePlugin;
 	/** Inline control in the calculator blurb; kept in sync with the primary speed field. */
 	private calculatorPrimarySpeedEl: HTMLElement | null = null;
+	/** The element the settings are currently drawn into (null while the tab is closed). */
+	private rootEl: HTMLElement | null = null;
 
 	constructor(app: App, plugin: WPMTimePlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
 
+	/**
+	 * Obsidian 1.13.0 and later: describes the settings so they can be found with the search in Settings.
+	 * The presets editor has its own layout, so it is drawn by hand inside a single row.
+	 */
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return [
+			{
+				type: 'group',
+				cls: 'reading-time-settings-group',
+				items: [
+					{
+						name: 'Reading speed presets',
+						desc: 'Set your reading speed in words per minute and add presets for other speeds, such as speaking.',
+						aliases: ['WPM', 'Words per minute', 'Reading speed', 'Speaking speed', 'Default preset', 'Calculator'],
+						render: (setting: Setting) => {
+							setting.settingEl.addClass('reading-time-settings-row');
+							this.renderSettings(setting.controlEl);
+						}
+					}
+				]
+			}
+		];
+	}
+
+	/** Obsidian versions older than 1.13.0 call this instead of getSettingDefinitions(). */
 	display(): void {
-		const { containerEl } = this;
+		this.renderSettings(this.containerEl);
+	}
+
+	/** Draws the settings again in place, for example after a preset is added or deleted. */
+	private rerender(): void {
+		if (this.rootEl) {
+			this.renderSettings(this.rootEl);
+		}
+	}
+
+	private renderSettings(containerEl: HTMLElement): void {
 		const hasMultiplePresets = this.plugin.settings.presets.length > 1;
 
+		this.rootEl = containerEl;
 		containerEl.empty();
 		this.calculatorPrimarySpeedEl = null;
 
@@ -68,10 +106,10 @@ export class WPMTimeSettingTab extends PluginSettingTab {
 		);
 		this.calculatorPrimarySpeedEl = speedTrigger;
 		speedTrigger.addEventListener('click', () => {
-			const input = containerEl.querySelector(
-				'#reading-time-settings-primary-speed-input'
+			const input = containerEl.querySelector<HTMLInputElement>(
+				'input#reading-time-settings-primary-speed-input'
 			);
-			if (input instanceof HTMLInputElement) {
+			if (input) {
 				input.focus();
 				input.select();
 			}
@@ -164,7 +202,7 @@ export class WPMTimeSettingTab extends PluginSettingTab {
 			};
 			this.plugin.settings.presets.push(newPreset);
 			void this.plugin.saveSettings().then(() => {
-				this.display();
+				this.rerender();
 			});
 		});
 		presetListContainer.createDiv({
@@ -214,7 +252,7 @@ export class WPMTimeSettingTab extends PluginSettingTab {
 				const target = e.target as HTMLInputElement;
 				void (async () => {
 					if (target.checked) {
-						this.containerEl.querySelectorAll('.reading-time-default-checkbox').forEach((cb: HTMLInputElement) => {
+						this.settingsRoot().querySelectorAll('.reading-time-default-checkbox').forEach((cb: HTMLInputElement) => {
 							if (cb !== target) {
 								cb.checked = false;
 							}
@@ -226,7 +264,7 @@ export class WPMTimeSettingTab extends PluginSettingTab {
 					} else if (this.plugin.settings.selectedPresetId === preset.id) {
 						const firstOtherPreset = this.plugin.settings.presets.find(p => p.id !== preset.id);
 						if (firstOtherPreset) {
-							const firstCheckbox = this.containerEl.querySelector(`input[data-preset-id="${firstOtherPreset.id}"]`) as HTMLInputElement;
+							const firstCheckbox = this.settingsRoot().querySelector(`input[data-preset-id="${firstOtherPreset.id}"]`) as HTMLInputElement;
 							if (firstCheckbox) {
 								target.checked = false;
 								firstCheckbox.checked = true;
@@ -307,7 +345,7 @@ export class WPMTimeSettingTab extends PluginSettingTab {
 					}
 					await this.plugin.saveSettings();
 					// Refresh dropdown to exclude invalid presets
-					this.display();
+					this.rerender();
 				}
 			})();
 		});
@@ -346,10 +384,14 @@ export class WPMTimeSettingTab extends PluginSettingTab {
 					}
 					
 					await this.plugin.saveSettings();
-					this.display(); // Refresh the settings view
+					this.rerender(); // Refresh the settings view
 				})();
 			});
 		}
+	}
+
+	private settingsRoot(): HTMLElement {
+		return this.rootEl ?? this.containerEl;
 	}
 
 	private getPrimaryPreset(): WPMTimePreset | undefined {
@@ -379,7 +421,7 @@ export class WPMTimeSettingTab extends PluginSettingTab {
 
 	private reconcilePrimarySpeedInputId(): void {
 		const primary = this.getPrimaryPreset();
-		this.containerEl.querySelectorAll('.reading-time-speed-input').forEach((el) => {
+		this.settingsRoot().querySelectorAll('.reading-time-speed-input').forEach((el) => {
 			const input = el as HTMLInputElement;
 			input.removeAttribute('id');
 			if (primary && input.dataset.presetId === primary.id) {
@@ -389,6 +431,7 @@ export class WPMTimeSettingTab extends PluginSettingTab {
 	}
 
 	hide(): void {
+		this.rootEl = null;
 		super.hide();
 	}
 }

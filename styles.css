@@ -972,3 +972,34 @@ button.reading-time-wpm-calculator-speed-trigger:hover {
 		min-height: 0;
 	}
 }
+
+/* ------------------------------------------------------------------
+   Obsidian 1.13.0 and later draw plugin settings as a list of rows inside a card.
+   The presets editor has its own layout, so its row is turned back into a plain,
+   full-width block and looks the same as it does in older Obsidian versions.
+   ------------------------------------------------------------------ */
+.setting-group.reading-time-settings-group > .setting-items {
+	background-color: transparent;
+	border: none;
+	border-radius: 0;
+	box-shadow: none;
+	padding: 0;
+}
+
+.setting-group.reading-time-settings-group .setting-item.reading-time-settings-row {
+	display: block;
+	padding: 0;
+	border: none;
+	background-color: transparent;
+}
+
+/* The row's name and description exist for the settings search; the editor shows its own headings. */
+.setting-group.reading-time-settings-group .setting-item.reading-time-settings-row > .setting-item-info {
+	display: none;
+}
+
+.setting-group.reading-time-settings-group .setting-item.reading-time-settings-row > .setting-item-control {
+	display: block;
+	width: 100%;
+	text-align: start;
+}

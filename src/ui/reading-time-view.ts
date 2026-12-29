@@ -223,7 +223,7 @@ export class ReadingTimeView extends ItemView {
 			noteLink.textContent = `[[${this.noteTitle}]]`;
 			
 			// Check if note link would overflow and force it to its own line
-			activeWindow.setTimeout(() => {
+			window.setTimeout(() => {
 				const container = noteTitleContainer.getBoundingClientRect();
 				const linkTextWidth = noteLink.scrollWidth;
 				
